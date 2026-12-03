@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>mattle-bot: вход в Shop</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; box-sizing: border-box;
+         font: 18px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 34rem; width: 100%; }
+  textarea { width: 100%; box-sizing: border-box; padding: 12px; border-radius: 8px; border: 1px solid #8888;
+             font: 15px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; word-break: break-all; resize: vertical; }
+  button { margin-top: 12px; padding: 10px 16px; font: inherit; border-radius: 8px; border: 1px solid #8888; cursor: pointer; }
+  .error { color: #b00020; }
+</style>
+</head>
+<body>
+<main>
+  <h1 id="title">Страница возврата mattle-bot</h1>
+  <p id="lead">Откройте её по ссылке, которую печатает команда <code>mattle-bot login</code>.</p>
+  <textarea id="code" rows="4" readonly hidden></textarea>
+  <button id="copy" hidden>Скопировать код</button>
+  <p id="status" role="status"></p>
+</main>
+<script>
+  // Shop returns here with the authorization code in the address. The page has
+  // no server behind it: it only shows the code for the terminal, which alone
+  // holds the PKCE verifier and the client secret that redeem the code.
+  const query = new URLSearchParams(location.search);
+  const title = document.getElementById('title');
+  const lead = document.getElementById('lead');
+  const code = document.getElementById('code');
+  const copy = document.getElementById('copy');
+  const status = document.getElementById('status');
+  const authorization = query.get('code');
+  const error = query.get('error');
+
+  if (error) {
+    title.textContent = 'Вход не завершён';
+    lead.textContent = 'Shop вернул ошибку. Вернитесь в терминал и повторите вход.';
+    lead.className = 'error';
+    status.textContent = error + (query.get('error_description') ? ': ' + query.get('error_description') : '');
+  } else if (authorization) {
+    title.textContent = 'Вход в Shop выполнен';
+    lead.textContent = 'Скопируйте код, вернитесь в терминал и вставьте его в mattle-bot login.';
+    code.value = authorization;
+    code.hidden = false;
+    copy.hidden = false;
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(authorization);
+        status.textContent = 'Скопировано.';
+      } catch (failure) {
+        status.textContent = 'Не удалось скопировать: выделите код вручную.';
+      }
+    });
+  }
+</script>
+</body>
+</html>
